@@ -120,7 +120,7 @@ Aucune suppression de code n'est prévue.
 | # | Type | Élément | Détail | Statut |
 |---|---|---|---|---|
 | M1 | Modification | `upf-plugin/test/e2e/upg_test.go` | Choisir les cœurs dans l'affinité du processus (`sched_getaffinity`), pas parmi tous les CPU de la machine. Remplace le patch 0028 | À faire |
-| T1 | Ajout | Scénario EPC Open5GS | SGW-C et PGW-C Open5GS séparés, deux sessions PFCP sur la **même** instance UPG. Attachement, trafic montant et descendant, détachement | À faire |
+| T1 | Ajout | Scénario EPC Open5GS et interop PFCP | SGW-C et PGW-C Open5GS séparés, deux sessions PFCP sur la **même** instance UPG. Attachement, trafic montant et descendant, détachement. Vérifier en même temps l'interop PFCP, puisque Open5GS remplace erGW (le seul plan de contrôle avec lequel UPG tourne en production) : association et heartbeat, Network Instance, F-TEID alloués par UPG (FTUP), URR pour la taxation, QER, modification et suppression de session, comportement en cas d'erreur PFCP | À faire |
 | T2 | Ajout | Scénario veille et paging | UE en veille, arrivée de trafic descendant : mise en tampon, Downlink Data Report, paging, vidage de la file. Valide A2 | À faire |
 | T3 | Ajout | Non-régression TCP | Tests proxy et PFCP d'UPF sur la pile TCP de VPP 26.10. Valide la suppression de 0026 et la réécriture de 0030 | À faire |
 | T4 | Ajout | Routes blackhole via `linux-cp` | Route blackhole posée par FRR (pool UE et pool public) : vérifier que le trafic vers une adresse non attribuée est jeté, et que les /32 posés par UPF (`upf_session_dpo.c`) restent prioritaires. Avec et sans 0027 | À faire |
@@ -139,6 +139,7 @@ Aucune suppression de code n'est prévue.
 
 | Où | Ce qui doit être vrai | Lié à |
 |---|---|---|
+| Open5GS (modifié, remplace erGW) | Le plan de contrôle d'UPG est notre Open5GS modifié, pas erGW. Le Network Instance envoyé dans les PDR et FAR doit correspondre aux noms `upf nwi` (le nom de l'APN, par exemple `internet` et `ims`). Laisser UPG allouer les F-TEID : `upf specification release 16` annonce FTUP | T1 |
 | Open5GS | SGW-C et PGW-C **restent séparés**. Leurs règles de choix doivent envoyer le SGW-U et le PGW-U d'une même session sur la **même** instance UPG, sinon le S5-U repasse par le réseau | A1, A3, T1 |
 | Open5GS | Le SGW-C doit gérer le Downlink Data Report et le paging via le MME (S11 Downlink Data Notification) | A2, T2 |
 | Réseau | Le VLAN S5-U (1008) reste utile : bascule sur une autre instance, ou SGW-U et PGW-U séparés | A1 |
